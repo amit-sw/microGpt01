@@ -2,7 +2,10 @@ from pathlib import Path
 
 import streamlit as st
 
+from app_state import render_nav
 
+
+render_nav()
 st.title("Explanation")
 st.caption("Detailed walkthrough of the microgpt_engine implementation.")
 

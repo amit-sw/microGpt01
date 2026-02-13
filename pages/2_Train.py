@@ -3,11 +3,12 @@ from pathlib import Path
 
 import streamlit as st
 
-from app_state import MODEL_DIR, UPLOAD_DIR, ensure_data_dirs
+from app_state import MODEL_DIR, UPLOAD_DIR, ensure_data_dirs, render_nav
 from microgpt_engine import TrainConfig, train_model
 
 
 ensure_data_dirs()
+render_nav()
 st.title("Train")
 st.caption("Choose an uploaded dataset and train a microGPT model.")
 

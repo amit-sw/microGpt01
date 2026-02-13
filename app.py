@@ -1,10 +1,11 @@
 import streamlit as st
 
-from app_state import ensure_data_dirs
+from app_state import ensure_data_dirs, render_nav
 
 
 ensure_data_dirs()
 st.set_page_config(page_title="MicroGPT Studio", layout="wide")
+render_nav()
 
 st.title("MicroGPT Studio")
 st.subheader("A tiny GPT playground built on Karpathy's microGPT concept")
@@ -42,4 +43,15 @@ st.markdown(
     """
 )
 
-st.info("Use the left sidebar to switch between pages: Upload, Train, Run, View, and Explanation.")
+st.markdown("**Quick Navigation**")
+c1, c2, c3, c4, c5 = st.columns(5)
+with c1:
+    st.page_link("pages/1_Upload.py", label="Upload")
+with c2:
+    st.page_link("pages/2_Train.py", label="Train")
+with c3:
+    st.page_link("pages/3_Run.py", label="Run")
+with c4:
+    st.page_link("pages/4_View.py", label="View")
+with c5:
+    st.page_link("pages/5_Explanation.py", label="Explanation")

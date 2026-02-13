@@ -4,6 +4,8 @@ import json
 import uuid
 from pathlib import Path
 
+import streamlit as st
+
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "data" / "uploads"
 MODEL_DIR = BASE_DIR / "data" / "models"
@@ -66,3 +68,13 @@ def append_run_record(model_name: str, sample_count: int, temperature: float, sa
         )
 
     return day_csv, run_id, detail_path
+
+
+def render_nav() -> None:
+    st.sidebar.markdown("### Navigate")
+    st.sidebar.page_link("app.py", label="Home")
+    st.sidebar.page_link("pages/1_Upload.py", label="Upload")
+    st.sidebar.page_link("pages/2_Train.py", label="Train")
+    st.sidebar.page_link("pages/3_Run.py", label="Run")
+    st.sidebar.page_link("pages/4_View.py", label="View")
+    st.sidebar.page_link("pages/5_Explanation.py", label="Explanation")
