@@ -1,11 +1,15 @@
 # MicroGPT Streamlit App
 
-This app wraps a minimal microGPT-style train/inference loop in a Streamlit UI with four sections:
+A multipage Streamlit app wrapping a minimal microGPT-style train/inference loop.
 
-1. Upload training files
-2. Train a model from any uploaded file
-3. Run inference with sample count + temperature and store daily CSV logs
-4. View previous runs and open detailed records
+## Pages
+
+- Home: intro, acknowledgement, and usage steps
+- Upload: add and review training files
+- Train: train a model from uploaded data
+- Run: generate samples and persist run logs
+- View: inspect run history and open detailed run records
+- Explanation: detailed walkthrough of `microgpt_engine.py`
 
 ## Run
 
