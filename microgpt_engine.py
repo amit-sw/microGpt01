@@ -4,6 +4,7 @@ import random
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable, Optional
 
 
 class Value:
@@ -230,7 +231,13 @@ class TrainConfig:
     seed: int = 42
 
 
-def train_model(dataset_path: Path, output_path: Path, config: TrainConfig) -> dict:
+def train_model(
+    dataset_path: Path,
+    output_path: Path,
+    config: TrainConfig,
+    progress_cb: Optional[Callable[[int, int, float, float], None]] = None,
+    stop_check: Optional[Callable[[], bool]] = None,
+) -> dict:
     random.seed(config.seed)
     docs = [l.strip() for l in dataset_path.read_text().splitlines() if l.strip()]
     if not docs:
@@ -265,6 +272,7 @@ def train_model(dataset_path: Path, output_path: Path, config: TrainConfig) -> d
     losses = []
     started_at = time.time()
 
+    stopped_early = False
     for step in range(config.num_steps):
         doc = docs[step % len(docs)]
         token_ids = [bos] + [uchars.index(ch) for ch in doc] + [bos]
@@ -303,6 +311,13 @@ def train_model(dataset_path: Path, output_path: Path, config: TrainConfig) -> d
             p.data -= lr_t * m_hat / ((v_hat**0.5) + config.eps_adam)
             p.grad = 0.0
 
+        if progress_cb is not None:
+            progress_cb(step + 1, config.num_steps, loss.data, time.time() - started_at)
+
+        if stop_check is not None and stop_check():
+            stopped_early = True
+            break
+
     payload = {
         "uchars": uchars,
         "bos": bos,
@@ -316,7 +331,9 @@ def train_model(dataset_path: Path, output_path: Path, config: TrainConfig) -> d
         "metadata": {
             "dataset": dataset_path.name,
             "num_docs": len(docs),
-            "steps": config.num_steps,
+            "steps_requested": config.num_steps,
+            "steps_completed": len(losses),
+            "stopped_early": stopped_early,
             "avg_loss": sum(losses) / len(losses),
             "final_loss": losses[-1],
             "duration_sec": time.time() - started_at,
