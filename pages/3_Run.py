@@ -1,12 +1,11 @@
 import pandas as pd
 import streamlit as st
 
-from app_state import MODEL_DIR, append_run_record, ensure_data_dirs, render_nav
+from app_state import MODEL_DIR, append_run_record, ensure_data_dirs
 from microgpt_engine import generate_samples
 
 
 ensure_data_dirs()
-render_nav()
 st.title("Run")
 st.caption("Generate samples from a trained model and log each run.")
 

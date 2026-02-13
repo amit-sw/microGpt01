@@ -3,11 +3,10 @@ import json
 import pandas as pd
 import streamlit as st
 
-from app_state import DETAIL_DIR, RUN_DIR, ensure_data_dirs, render_nav
+from app_state import DETAIL_DIR, RUN_DIR, ensure_data_dirs
 
 
 ensure_data_dirs()
-render_nav()
 st.title("View")
 st.caption("Browse prior generation runs and inspect detailed records.")
 

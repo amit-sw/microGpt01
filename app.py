@@ -1,11 +1,10 @@
 import streamlit as st
 
-from app_state import ensure_data_dirs, render_nav
+from app_state import ensure_data_dirs
 
 
 ensure_data_dirs()
 st.set_page_config(page_title="MicroGPT Studio", layout="wide")
-render_nav()
 
 st.title("MicroGPT Studio")
 st.subheader("A tiny GPT playground built on Karpathy's microGPT concept")

@@ -10,7 +10,6 @@ from app_state import (
     clear_training_job,
     ensure_data_dirs,
     get_training_job,
-    render_nav,
     request_training_stop,
     start_training_job,
 )
@@ -18,7 +17,6 @@ from microgpt_engine import TrainConfig
 
 
 ensure_data_dirs()
-render_nav()
 st.title("Train")
 st.caption("Choose an uploaded dataset and train a microGPT model.")
 

@@ -3,11 +3,10 @@ import datetime as dt
 import pandas as pd
 import streamlit as st
 
-from app_state import UPLOAD_DIR, ensure_data_dirs, render_nav, save_uploaded_file
+from app_state import UPLOAD_DIR, ensure_data_dirs, save_uploaded_file
 
 
 ensure_data_dirs()
-render_nav()
 st.title("Upload")
 st.caption("Upload training files and review existing datasets.")
 
