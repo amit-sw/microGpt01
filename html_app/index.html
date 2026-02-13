@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroGPT Studio (HTML/JS)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --text: #1f2430;
+      --muted: #5e667a;
+      --primary: #1363df;
+      --primary-soft: #dce9ff;
+      --danger: #b42318;
+      --ok: #067647;
+      --border: #d9deea;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #f8f9fd 0%, #eef2fb 100%);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #eef2f8;
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 4px 0 20px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .nav button.active {
+      background: var(--primary-soft);
+      border-color: #b8d0ff;
+      color: #0b3ea8;
+      font-weight: 600;
+    }
+
+    .main {
+      padding: 28px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .page {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 28px rgba(20, 32, 55, 0.06);
+    }
+
+    .page.active { display: block; }
+
+    h1, h2, h3 { margin-top: 0; }
+
+    .muted { color: var(--muted); }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label { font-size: 14px; color: var(--muted); }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    button.action {
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    button.secondary {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    button.danger {
+      border: none;
+      background: var(--danger);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      font-size: 14px;
+    }
+
+    .ok { color: var(--ok); }
+    .err { color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #edf4ff;
+      color: #244d9d;
+      border: 1px solid #c8dbff;
+      font-size: 12px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    progress {
+      width: 100%;
+      height: 16px;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: min(760px, 92vw);
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(22, 35, 64, 0.2);
+    }
+
+    dialog::backdrop {
+      background: rgba(12, 18, 32, 0.5);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9fbff;
+    }
+
+    .metric .k {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric .v {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .samples {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #fcfdff;
+      max-height: 330px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .small { font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .row, .row-2, .metrics { grid-template-columns: 1fr; }
+      .main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">MicroGPT Studio</div>
+      <div class="nav" id="nav"></div>
+    </aside>
+
+    <main class="main">
+      <section id="home" class="page active">
+        <h1>MicroGPT Studio</h1>
+        <p class="muted">A tiny GPT playground in pure HTML/JavaScript inspired by Andrej Karpathy's microGPT write-up.</p>
+        <p>
+          Acknowledgement:
+          <a href="https://karpathy.github.io/2026/02/12/microgpt/" target="_blank" rel="noreferrer">microgpt (Feb 12, 2026)</a>
+        </p>
+        <h3>How to use</h3>
+        <ol>
+          <li>Upload one or more training files (one sample/line).</li>
+          <li>Train by choosing a file and pressing <b>Start Training</b>.</li>
+          <li>Run inference by selecting a model, sample count, and temperature.</li>
+          <li>View previous generation runs and open detail records.</li>
+          <li>Read the Explanation page for an engine walkthrough.</li>
+        </ol>
+        <div id="storageSummary"></div>
+      </section>
+
+      <section id="upload" class="page">
+        <h2>Upload</h2>
+        <p class="muted">Upload training files and keep them in local browser storage (IndexedDB).</p>
+        <div class="field">
+          <label for="uploadInput">Training file</label>
+          <input id="uploadInput" type="file" accept=".txt,.csv,.md,text/plain" />
+        </div>
+        <button class="action" id="uploadBtn">Save File</button>
+        <div id="uploadMsg" class="msg small"></div>
+        <h3>Uploaded Files</h3>
+        <div id="uploadTableWrap"></div>
+      </section>
+
+      <section id="train" class="page">
+        <h2>Train</h2>
+        <p class="muted">Choose input file, set training params, and train a model.</p>
+        <div class="row">
+          <div class="field">
+            <label for="trainFile">Input File</label>
+            <select id="trainFile"></select>
+          </div>
+          <div class="field">
+            <label for="trainSteps">Training Steps</label>
+            <input id="trainSteps" type="number" min="10" max="8000" value="400" />
+          </div>
+          <div class="field">
+            <label for="trainBlockSize">Block Size</label>
+            <input id="trainBlockSize" type="number" min="4" max="256" value="16" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="trainModelName">Model Output Name</label>
+          <input id="trainModelName" type="text" />
+        </div>
+        <button class="action" id="startTrainBtn">Start Training</button>
+        <div id="trainMsg" class="msg small"></div>
+      </section>
+
+      <section id="run" class="page">
+        <h2>Run</h2>
+        <p class="muted">Generate samples from a trained model and store daily CSV records.</p>
+        <div class="row">
+          <div class="field">
+            <label for="runModel">Model</label>
+            <select id="runModel"></select>
+          </div>
+          <div class="field">
+            <label for="runSampleCount">Sample Count</label>
+            <input id="runSampleCount" type="number" min="1" max="500" value="10" />
+          </div>
+          <div class="field">
+            <label for="runTemperature">Temperature</label>
+            <input id="runTemperature" type="number" min="0.05" max="2.00" step="0.05" value="0.50" />
+          </div>
+        </div>
+        <button class="action" id="runBtn">Generate Samples</button>
+        <div id="runMsg" class="msg small"></div>
+        <h3>Output</h3>
+        <div id="runOutput" class="samples"></div>
+      </section>
+
+      <section id="view" class="page">
+        <h2>View</h2>
+        <p class="muted">Inspect daily run CSVs and open detailed run records.</p>
+        <div class="field">
+          <label for="viewDay">Day (YYYY-MM-DD)</label>
+          <select id="viewDay"></select>
+        </div>
+        <button class="secondary" id="downloadCsvBtn">Download Selected Day CSV</button>
+        <div id="viewTableWrap"></div>
+        <h3>Run Details</h3>
+        <div id="detailWrap" class="samples"></div>
+      </section>
+
+      <section id="explanation" class="page">
+        <h2>Explanation</h2>
+        <p class="muted">
+          This app implements a small character-level GPT in pure JavaScript. The goal is educational clarity:
+          every tensor operation is visible and close to the underlying math.
+        </p>
+
+        <h3>0) Quick Primer (If You're New to Transformer Terms)</h3>
+        <table>
+          <thead>
+            <tr><th>Term</th><th>Simple meaning</th><th>Why it matters</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Logit</code></td>
+              <td>A raw score for each possible next token before probabilities are computed.</td>
+              <td>Higher logit means the model currently \"prefers\" that token.</td>
+            </tr>
+            <tr>
+              <td><code>Softmax</code></td>
+              <td>Converts logits into probabilities that add up to 1.</td>
+              <td>Lets us sample a next token probabilistically.</td>
+            </tr>
+            <tr>
+              <td><code>Temperature</code></td>
+              <td>Scales logits before softmax (<code>logits / T</code>).</td>
+              <td>Low <code>T</code> = safer/more repetitive, high <code>T</code> = more random/creative.</td>
+            </tr>
+            <tr>
+              <td><code>Residual connection</code></td>
+              <td>Add original input back to a block output: <code>y = f(x) + x</code>.</td>
+              <td>Stabilizes training and helps gradients flow through deep stacks.</td>
+            </tr>
+            <tr>
+              <td><code>RMSNorm</code></td>
+              <td>Rescales a vector to keep its magnitude in a healthy range.</td>
+              <td>Makes optimization more stable and prevents activations from blowing up/shrinking too much.</td>
+            </tr>
+            <tr>
+              <td><code>Attention</code></td>
+              <td>Mechanism that decides which previous tokens are most relevant right now.</td>
+              <td>Allows context-dependent behavior (e.g., matching names, punctuation, patterns).</td>
+            </tr>
+            <tr>
+              <td><code>FFN / MLP</code></td>
+              <td>A small per-token neural net after attention.</td>
+              <td>Adds nonlinear feature processing beyond simple weighted averages.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>1) Core Data Flow (One Token Step)</h3>
+        <p>For one decoding step at position <code>t</code>, with model width <code>d_model</code>:</p>
+        <ol>
+          <li>Look up token embedding <code>x_tok[t]</code> and positional embedding <code>x_pos[t]</code>, both shape <code>[d_model]</code>.</li>
+          <li>Add them: <code>x = x_tok[t] + x_pos[t]</code> shape <code>[d_model]</code>.</li>
+          <li>Pass through each Transformer layer:
+            <div class="small">RMSNorm -> Self-Attention -> Residual -> RMSNorm -> FFN -> Residual</div>
+          </li>
+          <li>Project final hidden state to vocabulary logits using <code>lm_head</code>.</li>
+          <li>Training: compute next-token cross-entropy loss. Inference: sample next token from softmax(logits / temperature).</li>
+        </ol>
+        <p class="small">
+          Intuition: at each position, the model asks: \"Given everything so far, which character is most likely next?\".
+          Logits are just candidate scores for each character; softmax turns them into a probability distribution.
+        </p>
+
+        <h3>1.1) What RMSNorm and Residual Actually Do</h3>
+        <p>
+          <b>RMSNorm</b> computes the root-mean-square (RMS) of the vector values and divides by it:
+          <code>x_norm = x / sqrt(mean(x²) + eps)</code>.
+          If activations become too large, RMSNorm scales them down; if too small, scales them up.
+        </p>
+        <p>
+          <b>Residual</b> adds the old representation back after a block transformation:
+          <code>x_next = block(x) + x</code>.
+          This means each block learns a refinement to the current representation instead of replacing it entirely.
+        </p>
+
+        <h3>2) Attention Block (Shapes and Intuition)</h3>
+        <p>
+          The attention block creates Query, Key, Value vectors from the current token state. For
+          <code>n_head</code> heads, each head has width <code>d_head = d_model / n_head</code>.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Object</th><th>Shape</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>x</code></td><td><code>[d_model]</code></td><td>Current token representation</td></tr>
+            <tr><td><code>Wq, Wk, Wv</code></td><td><code>[d_model, d_model]</code></td><td>Linear projections to Q/K/V spaces</td></tr>
+            <tr><td><code>q, k, v</code></td><td><code>[d_model]</code></td><td>Projected vectors for current position</td></tr>
+            <tr><td><code>q_h, k_h, v_h</code></td><td><code>[d_head]</code></td><td>Per-head slices</td></tr>
+            <tr><td><code>scores_h</code></td><td><code>[t+1]</code></td><td>Attention logits against all past positions</td></tr>
+            <tr><td><code>weights_h</code></td><td><code>[t+1]</code></td><td>Softmax-normalized attention weights</td></tr>
+            <tr><td><code>out_h</code></td><td><code>[d_head]</code></td><td>Weighted sum of cached values</td></tr>
+            <tr><td><code>concat(out_h)</code></td><td><code>[d_model]</code></td><td>Concatenated multi-head output</td></tr>
+            <tr><td><code>Wo</code></td><td><code>[d_model, d_model]</code></td><td>Output projection back to model space</td></tr>
+          </tbody>
+        </table>
+        <p class="small">
+          Causality is enforced by construction: at time <code>t</code>, keys/values cache only positions <code>0..t</code>.
+          There is no future token in the cache, so no explicit mask is needed in this implementation.
+        </p>
+        <p class="small">
+          Mental model:
+          <code>Query</code> = \"what I am looking for right now\",
+          <code>Key</code> = \"what each past token offers\",
+          <code>Value</code> = \"the information content to mix in\".
+          Query-Key similarity gives weights; those weights blend Value vectors.
+        </p>
+
+        <h3>3) FFN (Feed-Forward Network) Block</h3>
+        <p>
+          After attention, each layer applies an MLP/FFN independently to each token state:
+        </p>
+        <p><code>FFN(x) = W2(ReLU(W1(x)))</code></p>
+        <table>
+          <thead>
+            <tr><th>Object</th><th>Shape</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>W1</code></td><td><code>[4*d_model, d_model]</code></td><td>Expand hidden width</td></tr>
+            <tr><td><code>ReLU</code></td><td><code>[4*d_model]</code></td><td>Non-linearity</td></tr>
+            <tr><td><code>W2</code></td><td><code>[d_model, 4*d_model]</code></td><td>Project back to model width</td></tr>
+          </tbody>
+        </table>
+        <p class="small">
+          The attention block mixes information across positions, while the FFN adds richer nonlinear feature transformations per position.
+        </p>
+        <p class="small">
+          Put differently: attention decides <i>where to look</i> in the sequence; FFN decides <i>how to transform</i> the looked-up signal.
+        </p>
+
+        <h3>4) Training vs Inference Paths</h3>
+        <ul>
+          <li><b>Training path</b>: uses <code>Value</code> scalar nodes to build a computation graph for autograd.</li>
+          <li><b>Inference path</b>: uses plain JavaScript numbers for speed; same math, no gradients.</li>
+          <li><b>Loss</b>: next-character negative log-likelihood (cross-entropy) averaged over sequence positions.</li>
+          <li><b>Optimizer</b>: Adam with linear LR decay, applied to all trainable scalars.</li>
+        </ul>
+        <p class="small">
+          Cross-entropy means: if the true next token gets low predicted probability, the loss is large.
+          Training pushes logits so the true token probability increases over time.
+        </p>
+
+        <h3>5) Parameter Count and Model Size</h3>
+        <p>Let:</p>
+        <ul>
+          <li><code>V</code> = vocabulary size (unique chars + BOS token)</li>
+          <li><code>D</code> = <code>d_model</code> (here 16)</li>
+          <li><code>L</code> = number of layers (here 1)</li>
+          <li><code>B</code> = block size (sequence length cap, user-set)</li>
+        </ul>
+        <p>Total parameters:</p>
+        <p>
+          <code>
+            P = (V*D) + (B*D) + (V*D) + L * [4*(D*D) + (4D*D) + (D*4D)]
+          </code>
+        </p>
+        <p>
+          <code>
+            P = 2VD + BD + L*(12D²)
+          </code>
+        </p>
+        <p><b>For this GPT implementation</b> (<code>D=16</code>, <code>n_head=4</code>, <code>d_head=4</code>, <code>L=1</code>):</p>
+        <ul>
+          <li>Attention projections per layer:
+            <code>4*D² = 4*16² = 4*256 = 1,024</code> params</li>
+          <li>FFN per layer:
+            <code>8*D² = 8*16² = 8*256 = 2,048</code> params</li>
+          <li>Total per layer:
+            <code>12*D² = 12*16² = 12*256 = 3,072</code> params</li>
+          <li>Total model:
+            <code>P = 2*V*16 + B*16 + 3,072 = 32V + 16B + 3,072</code></li>
+        </ul>
+        <p>
+          If you use the UI default <code>B=16</code>, this becomes:
+          <code>P = 32V + 3,328</code>.
+        </p>
+        <p>Breakdown:</p>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Count</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Token embedding <code>wte</code></td><td><code>V*D</code></td></tr>
+            <tr><td>Positional embedding <code>wpe</code></td><td><code>B*D</code></td></tr>
+            <tr><td>LM head <code>lm_head</code></td><td><code>V*D</code></td></tr>
+            <tr><td>Attention (Q,K,V,O) per layer</td><td><code>4*D²</code></td></tr>
+            <tr><td>FFN per layer (<code>fc1 + fc2</code>)</td><td><code>8*D²</code></td></tr>
+            <tr><td>Total per layer</td><td><code>12*D²</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>6) Worked Example (Default Engine Width)</h3>
+        <p>Concrete example for this GPT with <code>D=16</code>, <code>n_head=4</code>, <code>L=1</code>, <code>B=16</code>, <code>V=65</code>:</p>
+        <ul>
+          <li>Token embedding <code>wte</code>: <code>V*D = 65*16 = 1,040</code></li>
+          <li>Positional embedding <code>wpe</code>: <code>B*D = 16*16 = 256</code></li>
+          <li>LM head <code>lm_head</code>: <code>V*D = 65*16 = 1,040</code></li>
+          <li>Attention block: <code>4*D² = 4*16² = 1,024</code></li>
+          <li>FFN block: <code>8*D² = 8*16² = 2,048</code></li>
+          <li><b>Total params</b>: <code>1,040 + 256 + 1,040 + 1,024 + 2,048 = 5,408</code></li>
+        </ul>
+        <p class="small">
+          Stored as JavaScript numbers (IEEE-754 64-bit float), raw numeric payload is roughly
+          <code>5,408 * 8 ≈ 43.3 KB</code>, excluding JSON/object overhead.
+        </p>
+
+        <h3>7) Why This Engine Looks Different from Production Transformers</h3>
+        <ul>
+          <li>No batching, no GPU kernels, and scalar autograd in training path.</li>
+          <li>No layernorm affine parameters, dropout, tokenizer merges, or large context optimizations.</li>
+          <li>Designed for readability and experimentation, not throughput.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="trainDialog">
+    <h3>Training Progress</h3>
+    <div class="metrics">
+      <div class="metric"><div class="k">Epoch #</div><div id="mEpoch" class="v">0 / 0</div></div>
+      <div class="metric"><div class="k">Loss</div><div id="mLoss" class="v">-</div></div>
+      <div class="metric"><div class="k">Total Time (sec)</div><div id="mTime" class="v">0.00</div></div>
+    </div>
+    <progress id="mProgress" max="100" value="0"></progress>
+    <div class="msg small" id="trainDialogMsg">Running...</div>
+    <div style="margin-top:10px;">
+      <button class="danger" id="stopTrainBtn">End Training Early</button>
+      <button class="secondary" id="closeTrainDialogBtn">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const DB_NAME = "microgpt_studio_db";
+    const DB_VERSION = 1;
+    const FILES_STORE = "files";
+    const MODELS_STORE = "models";
+    const RUNS_STORE = "runs";
+    const DETAILS_STORE = "run_details";
+    const DAILY_CSV_STORE = "daily_csv";
+
+    const pages = [
+      { id: "home", label: "Home" },
+      { id: "upload", label: "Upload" },
+      { id: "train", label: "Train" },
+      { id: "run", label: "Run" },
+      { id: "view", label: "View" },
+      { id: "explanation", label: "Explanation" },
+    ];
+
+    let db = null;
+    let isTraining = false;
+    let stopRequested = false;
+    let trainTimer = null;
+    let currentModelNameTouched = false;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (event) => {
+          const d = event.target.result;
+          if (!d.objectStoreNames.contains(FILES_STORE)) {
+            const s = d.createObjectStore(FILES_STORE, { keyPath: "name" });
+            s.createIndex("updatedAt", "updatedAt", { unique: false });
+          }
+          if (!d.objectStoreNames.contains(MODELS_STORE)) {
+            const s = d.createObjectStore(MODELS_STORE, { keyPath: "name" });
+            s.createIndex("updatedAt", "updatedAt", { unique: false });
+          }
+          if (!d.objectStoreNames.contains(RUNS_STORE)) {
+            const s = d.createObjectStore(RUNS_STORE, { keyPath: "runId" });
+            s.createIndex("day", "day", { unique: false });
+            s.createIndex("timestamp", "timestamp", { unique: false });
+          }
+          if (!d.objectStoreNames.contains(DETAILS_STORE)) {
+            d.createObjectStore(DETAILS_STORE, { keyPath: "runId" });
+          }
+          if (!d.objectStoreNames.contains(DAILY_CSV_STORE)) {
+            d.createObjectStore(DAILY_CSV_STORE, { keyPath: "day" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function tx(storeName, mode = "readonly") {
+      return db.transaction(storeName, mode).objectStore(storeName);
+    }
+
+    function reqToPromise(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function dayString(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function fmtDate(ts) {
+      return new Date(ts).toLocaleString();
+    }
+
+    function q(id) {
+      return document.getElementById(id);
+    }
+
+    function setMsg(id, text, cls = "") {
+      const el = q(id);
+      el.textContent = text || "";
+      el.className = `msg small ${cls}`.trim();
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      if (s.includes('"') || s.includes(',') || s.includes('\n')) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    async function put(storeName, value) {
+      const store = tx(storeName, "readwrite");
+      return reqToPromise(store.put(value));
+    }
+
+    async function get(storeName, key) {
+      const store = tx(storeName, "readonly");
+      return reqToPromise(store.get(key));
+    }
+
+    async function all(storeName) {
+      const store = tx(storeName, "readonly");
+      return reqToPromise(store.getAll());
+    }
+
+    function buildNav() {
+      const nav = q("nav");
+      nav.innerHTML = "";
+      pages.forEach((p) => {
+        const b = document.createElement("button");
+        b.textContent = p.label;
+        b.dataset.page = p.id;
+        b.addEventListener("click", () => activatePage(p.id));
+        nav.appendChild(b);
+      });
+      activatePage("home");
+    }
+
+    function activatePage(id) {
+      pages.forEach((p) => {
+        q(p.id).classList.toggle("active", p.id === id);
+      });
+      Array.from(q("nav").children).forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.page === id);
+      });
+      if (id === "upload") refreshUploadTable();
+      if (id === "train") refreshTrainInputs();
+      if (id === "run") refreshRunModels();
+      if (id === "view") refreshView();
+      if (id === "home") refreshStorageSummary();
+    }
+
+    async function refreshStorageSummary() {
+      const files = await all(FILES_STORE);
+      const models = await all(MODELS_STORE);
+      const runs = await all(RUNS_STORE);
+      q("storageSummary").innerHTML = `
+        <span class="chip">Files: ${files.length}</span>
+        <span class="chip">Models: ${models.length}</span>
+        <span class="chip">Runs: ${runs.length}</span>
+      `;
+    }
+
+    async function saveUpload() {
+      const input = q("uploadInput");
+      const f = input.files && input.files[0];
+      if (!f) {
+        setMsg("uploadMsg", "Select a file first.", "err");
+        return;
+      }
+      const text = await f.text();
+      await put(FILES_STORE, {
+        name: f.name,
+        text,
+        size: f.size,
+        updatedAt: nowISO(),
+      });
+      setMsg("uploadMsg", `Saved ${f.name} locally.`, "ok");
+      input.value = "";
+      await refreshUploadTable();
+      await refreshTrainInputs();
+      await refreshStorageSummary();
+    }
+
+    async function refreshUploadTable() {
+      const rows = (await all(FILES_STORE)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      if (!rows.length) {
+        q("uploadTableWrap").innerHTML = '<p class="small">No files uploaded yet.</p>';
+        return;
+      }
+      let html = "<table><thead><tr><th>File</th><th>Size (KB)</th><th>Updated</th></tr></thead><tbody>";
+      rows.forEach((r) => {
+        html += `<tr><td>${escapeHtml(r.name)}</td><td>${(r.size / 1024).toFixed(2)}</td><td>${fmtDate(r.updatedAt)}</td></tr>`;
+      });
+      html += "</tbody></table>";
+      q("uploadTableWrap").innerHTML = html;
+    }
+
+    async function refreshTrainInputs() {
+      const fileSel = q("trainFile");
+      const files = (await all(FILES_STORE)).sort((a, b) => a.name.localeCompare(b.name));
+      fileSel.innerHTML = "";
+      files.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f.name;
+        opt.textContent = f.name;
+        fileSel.appendChild(opt);
+      });
+      if (!files.length) {
+        fileSel.innerHTML = "<option value=''>No uploaded files</option>";
+        q("startTrainBtn").disabled = true;
+      } else {
+        q("startTrainBtn").disabled = false;
+      }
+      if (!currentModelNameTouched && files.length) {
+        q("trainModelName").value = defaultModelName(files[0].name);
+      }
+    }
+
+    function defaultModelName(filename) {
+      const stem = filename.replace(/\.[^.]+$/, "");
+      const d = new Date();
+      const ts = [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0"),
+        "_",
+        String(d.getHours()).padStart(2, "0"),
+        String(d.getMinutes()).padStart(2, "0"),
+        String(d.getSeconds()).padStart(2, "0"),
+      ].join("");
+      return `model_${stem}_${ts}.json`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function randomGaussian(mean = 0, std = 1) {
+      let u = 0;
+      let v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      return mean + std * z;
+    }
+
+    class Value {
+      constructor(data, children = [], localGrads = []) {
+        this.data = data;
+        this.grad = 0.0;
+        this.children = children;
+        this.localGrads = localGrads;
+      }
+
+      add(other) {
+        const o = other instanceof Value ? other : new Value(other);
+        return new Value(this.data + o.data, [this, o], [1.0, 1.0]);
+      }
+
+      mul(other) {
+        const o = other instanceof Value ? other : new Value(other);
+        return new Value(this.data * o.data, [this, o], [o.data, this.data]);
+      }
+
+      pow(exp) {
+        return new Value(this.data ** exp, [this], [exp * this.data ** (exp - 1)]);
+      }
+
+      log() {
+        return new Value(Math.log(this.data), [this], [1 / this.data]);
+      }
+
+      exp() {
+        const e = Math.exp(this.data);
+        return new Value(e, [this], [e]);
+      }
+
+      relu() {
+        return new Value(Math.max(0.0, this.data), [this], [this.data > 0 ? 1.0 : 0.0]);
+      }
+
+      neg() {
+        return this.mul(-1.0);
+      }
+
+      sub(other) {
+        const o = other instanceof Value ? other : new Value(other);
+        return this.add(o.neg());
+      }
+
+      div(other) {
+        const o = other instanceof Value ? other : new Value(other);
+        return this.mul(o.pow(-1));
+      }
+
+      backward() {
+        const topo = [];
+        const visited = new Set();
+
+        const build = (node) => {
+          if (visited.has(node)) return;
+          visited.add(node);
+          node.children.forEach(build);
+          topo.push(node);
+        };
+
+        build(this);
+        this.grad = 1.0;
+        for (let i = topo.length - 1; i >= 0; i--) {
+          const v = topo[i];
+          for (let j = 0; j < v.children.length; j++) {
+            v.children[j].grad += v.localGrads[j] * v.grad;
+          }
+        }
+      }
+    }
+
+    function matrix(nout, nin, std = 0.08, asValue = true) {
+      const out = [];
+      for (let i = 0; i < nout; i++) {
+        const row = [];
+        for (let j = 0; j < nin; j++) {
+          const v = randomGaussian(0, std);
+          row.push(asValue ? new Value(v) : v);
+        }
+        out.push(row);
+      }
+      return out;
+    }
+
+    function toFloatMatrix(m) {
+      return m.map((row) => row.map((v) => v.data));
+    }
+
+    function linearVals(x, w) {
+      return w.map((row) => {
+        let sum = new Value(0.0);
+        for (let i = 0; i < row.length; i++) {
+          sum = sum.add(row[i].mul(x[i]));
+        }
+        return sum;
+      });
+    }
+
+    function linearFloats(x, w) {
+      return w.map((row) => {
+        let sum = 0.0;
+        for (let i = 0; i < row.length; i++) sum += row[i] * x[i];
+        return sum;
+      });
+    }
+
+    function softmaxVals(logits) {
+      const maxV = Math.max(...logits.map((v) => v.data));
+      const exps = logits.map((v) => v.sub(maxV).exp());
+      let total = new Value(0.0);
+      exps.forEach((e) => { total = total.add(e); });
+      return exps.map((e) => e.div(total));
+    }
+
+    function softmaxFloats(logits) {
+      const maxV = Math.max(...logits);
+      const exps = logits.map((v) => Math.exp(v - maxV));
+      const total = exps.reduce((a, b) => a + b, 0);
+      return exps.map((e) => e / total);
+    }
+
+    function rmsNormVals(x) {
+      let ms = new Value(0.0);
+      x.forEach((xi) => { ms = ms.add(xi.mul(xi)); });
+      ms = ms.div(x.length);
+      const scale = ms.add(1e-5).pow(-0.5);
+      return x.map((xi) => xi.mul(scale));
+    }
+
+    function rmsNormFloats(x) {
+      let ms = 0.0;
+      for (let i = 0; i < x.length; i++) ms += x[i] * x[i];
+      ms /= x.length;
+      const scale = (ms + 1e-5) ** -0.5;
+      return x.map((xi) => xi * scale);
+    }
+
+    function sampleFromWeights(weights) {
+      const r = Math.random();
+      let c = 0.0;
+      for (let i = 0; i < weights.length; i++) {
+        c += weights[i];
+        if (r <= c) return i;
+      }
+      return weights.length - 1;
+    }
+
+    function gptTrain(tokenId, posId, keys, values, state, nLayer, nHead, headDim) {
+      const tokEmb = state.wte[tokenId];
+      const posEmb = state.wpe[posId];
+      let x = tokEmb.map((t, i) => t.add(posEmb[i]));
+      x = rmsNormVals(x);
+
+      for (let li = 0; li < nLayer; li++) {
+        const xResidual = x;
+        x = rmsNormVals(x);
+        const q = linearVals(x, state[`layer${li}.attn_wq`]);
+        const k = linearVals(x, state[`layer${li}.attn_wk`]);
+        const v = linearVals(x, state[`layer${li}.attn_wv`]);
+        keys[li].push(k);
+        values[li].push(v);
+
+        const xAttn = [];
+        for (let h = 0; h < nHead; h++) {
+          const hs = h * headDim;
+          const qh = q.slice(hs, hs + headDim);
+          const kh = keys[li].map((row) => row.slice(hs, hs + headDim));
+          const vh = values[li].map((row) => row.slice(hs, hs + headDim));
+
+          const attnLogits = kh.map((_, t) => {
+            let s = new Value(0.0);
+            for (let j = 0; j < headDim; j++) {
+              s = s.add(qh[j].mul(kh[t][j]));
+            }
+            return s.div(Math.sqrt(headDim));
+          });
+
+          const attnWeights = softmaxVals(attnLogits);
+          for (let j = 0; j < headDim; j++) {
+            let out = new Value(0.0);
+            for (let t = 0; t < vh.length; t++) {
+              out = out.add(attnWeights[t].mul(vh[t][j]));
+            }
+            xAttn.push(out);
+          }
+        }
+
+        x = linearVals(xAttn, state[`layer${li}.attn_wo`]);
+        x = x.map((xi, i) => xi.add(xResidual[i]));
+
+        const xResidual2 = x;
+        x = rmsNormVals(x);
+        x = linearVals(x, state[`layer${li}.mlp_fc1`]);
+        x = x.map((xi) => xi.relu());
+        x = linearVals(x, state[`layer${li}.mlp_fc2`]);
+        x = x.map((xi, i) => xi.add(xResidual2[i]));
+      }
+
+      return linearVals(x, state.lm_head);
+    }
+
+    function gptInfer(tokenId, posId, keys, values, state, nLayer, nHead, headDim) {
+      const tokEmb = state.wte[tokenId];
+      const posEmb = state.wpe[posId];
+      let x = tokEmb.map((t, i) => t + posEmb[i]);
+      x = rmsNormFloats(x);
+
+      for (let li = 0; li < nLayer; li++) {
+        const xResidual = x.slice();
+        x = rmsNormFloats(x);
+        const q = linearFloats(x, state[`layer${li}.attn_wq`]);
+        const k = linearFloats(x, state[`layer${li}.attn_wk`]);
+        const v = linearFloats(x, state[`layer${li}.attn_wv`]);
+        keys[li].push(k);
+        values[li].push(v);
+
+        const xAttn = [];
+        for (let h = 0; h < nHead; h++) {
+          const hs = h * headDim;
+          const qh = q.slice(hs, hs + headDim);
+          const kh = keys[li].map((row) => row.slice(hs, hs + headDim));
+          const vh = values[li].map((row) => row.slice(hs, hs + headDim));
+
+          const logits = kh.map((_, t) => {
+            let s = 0.0;
+            for (let j = 0; j < headDim; j++) s += qh[j] * kh[t][j];
+            return s / Math.sqrt(headDim);
+          });
+
+          const weights = softmaxFloats(logits);
+          for (let j = 0; j < headDim; j++) {
+            let out = 0.0;
+            for (let t = 0; t < vh.length; t++) out += weights[t] * vh[t][j];
+            xAttn.push(out);
+          }
+        }
+
+        x = linearFloats(xAttn, state[`layer${li}.attn_wo`]);
+        x = x.map((xi, i) => xi + xResidual[i]);
+
+        const xResidual2 = x.slice();
+        x = rmsNormFloats(x);
+        x = linearFloats(x, state[`layer${li}.mlp_fc1`]).map((v) => Math.max(0.0, v));
+        x = linearFloats(x, state[`layer${li}.mlp_fc2`]);
+        x = x.map((xi, i) => xi + xResidual2[i]);
+      }
+
+      return linearFloats(x, state.lm_head);
+    }
+
+    async function trainModelLocal({ fileName, modelName, numSteps, blockSize, onProgress, shouldStop }) {
+      const file = await get(FILES_STORE, fileName);
+      if (!file || !file.text) throw new Error("Training file not found.");
+      const docs = file.text
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      if (!docs.length) throw new Error("Training file is empty after stripping blank lines.");
+
+      for (let i = docs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [docs[i], docs[j]] = [docs[j], docs[i]];
+      }
+
+      const nEmbd = 16;
+      const nHead = 4;
+      const nLayer = 1;
+      const learningRate = 0.01;
+      const beta1 = 0.85;
+      const beta2 = 0.99;
+      const epsAdam = 1e-8;
+
+      if (nEmbd % nHead !== 0) throw new Error("n_embd must be divisible by n_head");
+      const headDim = nEmbd / nHead;
+
+      const charset = Array.from(new Set(docs.join("").split(""))).sort();
+      const bos = charset.length;
+      const vocabSize = charset.length + 1;
+      const charToId = new Map(charset.map((c, i) => [c, i]));
+
+      const state = {
+        wte: matrix(vocabSize, nEmbd, 0.08, true),
+        wpe: matrix(blockSize, nEmbd, 0.08, true),
+        lm_head: matrix(vocabSize, nEmbd, 0.08, true),
+      };
+
+      for (let i = 0; i < nLayer; i++) {
+        state[`layer${i}.attn_wq`] = matrix(nEmbd, nEmbd, 0.08, true);
+        state[`layer${i}.attn_wk`] = matrix(nEmbd, nEmbd, 0.08, true);
+        state[`layer${i}.attn_wv`] = matrix(nEmbd, nEmbd, 0.08, true);
+        state[`layer${i}.attn_wo`] = matrix(nEmbd, nEmbd, 0.08, true);
+        state[`layer${i}.mlp_fc1`] = matrix(4 * nEmbd, nEmbd, 0.08, true);
+        state[`layer${i}.mlp_fc2`] = matrix(nEmbd, 4 * nEmbd, 0.08, true);
+      }
+
+      const params = [];
+      Object.values(state).forEach((mat) => mat.forEach((row) => row.forEach((p) => params.push(p))));
+      const m = new Array(params.length).fill(0.0);
+      const v = new Array(params.length).fill(0.0);
+
+      const losses = [];
+      const t0 = performance.now();
+      let stoppedEarly = false;
+
+      for (let step = 0; step < numSteps; step++) {
+        const doc = docs[step % docs.length];
+        const tokenIds = [bos, ...doc.split("").map((c) => charToId.get(c)), bos];
+        const n = Math.min(blockSize, tokenIds.length - 1);
+
+        const keys = Array.from({ length: nLayer }, () => []);
+        const values = Array.from({ length: nLayer }, () => []);
+
+        const stepLosses = [];
+        for (let pos = 0; pos < n; pos++) {
+          const tokenId = tokenIds[pos];
+          const targetId = tokenIds[pos + 1];
+          const logits = gptTrain(tokenId, pos, keys, values, state, nLayer, nHead, headDim);
+          const probs = softmaxVals(logits);
+          stepLosses.push(probs[targetId].log().neg());
+        }
+
+        let loss = new Value(0.0);
+        stepLosses.forEach((l) => { loss = loss.add(l); });
+        loss = loss.mul(1.0 / n);
+        loss.backward();
+        losses.push(loss.data);
+
+        const lrT = learningRate * (1 - step / numSteps);
+        for (let i = 0; i < params.length; i++) {
+          const p = params[i];
+          m[i] = beta1 * m[i] + (1 - beta1) * p.grad;
+          v[i] = beta2 * v[i] + (1 - beta2) * (p.grad ** 2);
+          const mHat = m[i] / (1 - beta1 ** (step + 1));
+          const vHat = v[i] / (1 - beta2 ** (step + 1));
+          p.data -= (lrT * mHat) / (Math.sqrt(vHat) + epsAdam);
+          p.grad = 0.0;
+        }
+
+        const elapsedSec = (performance.now() - t0) / 1000;
+        onProgress(step + 1, numSteps, loss.data, elapsedSec);
+
+        if (shouldStop()) {
+          stoppedEarly = true;
+          break;
+        }
+
+        if ((step + 1) % 2 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+
+      const payload = {
+        uchars: charset,
+        bos,
+        config: { n_embd: nEmbd, n_head: nHead, n_layer: nLayer, block_size: blockSize },
+        state_dict: Object.fromEntries(Object.entries(state).map(([k, mat]) => [k, toFloatMatrix(mat)])),
+        metadata: {
+          dataset: fileName,
+          num_docs: docs.length,
+          steps_requested: numSteps,
+          steps_completed: losses.length,
+          stopped_early: stoppedEarly,
+          avg_loss: losses.reduce((a, b) => a + b, 0) / losses.length,
+          final_loss: losses[losses.length - 1],
+          duration_sec: (performance.now() - t0) / 1000,
+          trained_at: nowISO(),
+        },
+      };
+
+      await put(MODELS_STORE, {
+        name: modelName,
+        payload,
+        updatedAt: nowISO(),
+      });
+
+      return payload.metadata;
+    }
+
+    async function generateSamplesLocal(modelName, sampleCount, temperature) {
+      if (sampleCount < 1) throw new Error("sampleCount must be >= 1");
+      if (temperature <= 0) throw new Error("temperature must be > 0");
+
+      const model = await get(MODELS_STORE, modelName);
+      if (!model || !model.payload) throw new Error("Model not found.");
+
+      const payload = model.payload;
+      const uchars = payload.uchars;
+      const bos = payload.bos;
+      const cfg = payload.config;
+      const state = payload.state_dict;
+      const nLayer = cfg.n_layer;
+      const nHead = cfg.n_head;
+      const headDim = cfg.n_embd / cfg.n_head;
+      const blockSize = cfg.block_size;
+      const vocabSize = uchars.length + 1;
+
+      const out = [];
+      for (let s = 0; s < sampleCount; s++) {
+        const keys = Array.from({ length: nLayer }, () => []);
+        const values = Array.from({ length: nLayer }, () => []);
+        let tokenId = bos;
+        const chars = [];
+
+        for (let pos = 0; pos < blockSize; pos++) {
+          const logits = gptInfer(tokenId, pos, keys, values, state, nLayer, nHead, headDim);
+          const scaled = logits.map((v) => v / temperature);
+          const probs = softmaxFloats(scaled);
+          tokenId = sampleFromWeights(probs);
+          if (tokenId === bos) break;
+          chars.push(uchars[tokenId]);
+        }
+        out.push(chars.join(""));
+      }
+      return out;
+    }
+
+    function newRunId() {
+      return (crypto.randomUUID && crypto.randomUUID()) || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    async function appendDailyCsv(day, rowObj) {
+      const existing = await get(DAILY_CSV_STORE, day);
+      const header = "run_id,timestamp,model,sample_count,temperature,detail_key\n";
+      const line = [
+        csvEscape(rowObj.run_id),
+        csvEscape(rowObj.timestamp),
+        csvEscape(rowObj.model),
+        csvEscape(rowObj.sample_count),
+        csvEscape(rowObj.temperature),
+        csvEscape(rowObj.detail_key),
+      ].join(",") + "\n";
+
+      const csv = existing ? (existing.csv + line) : (header + line);
+      await put(DAILY_CSV_STORE, { day, csv, updatedAt: nowISO() });
+    }
+
+    async function refreshRunModels() {
+      const models = (await all(MODELS_STORE)).sort((a, b) => a.name.localeCompare(b.name));
+      const sel = q("runModel");
+      sel.innerHTML = "";
+      models.forEach((m) => {
+        const o = document.createElement("option");
+        o.value = m.name;
+        o.textContent = m.name;
+        sel.appendChild(o);
+      });
+      q("runBtn").disabled = models.length === 0;
+      if (models.length === 0) setMsg("runMsg", "No trained models yet. Train one first.");
+      else setMsg("runMsg", "");
+    }
+
+    async function onGenerateRun() {
+      const modelName = q("runModel").value;
+      const sampleCount = Number(q("runSampleCount").value || "0");
+      const temperature = Number(q("runTemperature").value || "0");
+      if (!modelName) {
+        setMsg("runMsg", "Select a model first.", "err");
+        return;
+      }
+
+      q("runBtn").disabled = true;
+      setMsg("runMsg", "Generating samples...", "");
+      try {
+        const samples = await generateSamplesLocal(modelName, sampleCount, temperature);
+        const runId = newRunId();
+        const ts = nowISO();
+        const day = dayString(new Date(ts));
+
+        await put(DETAILS_STORE, {
+          runId,
+          timestamp: ts,
+          model: modelName,
+          sampleCount,
+          temperature,
+          samples,
+        });
+
+        await put(RUNS_STORE, {
+          runId,
+          day,
+          timestamp: ts,
+          model: modelName,
+          sampleCount,
+          temperature,
+          detailKey: runId,
+        });
+
+        await appendDailyCsv(day, {
+          run_id: runId,
+          timestamp: ts,
+          model: modelName,
+          sample_count: sampleCount,
+          temperature,
+          detail_key: runId,
+        });
+
+        q("runOutput").textContent = samples.map((s, i) => `${i + 1}. ${s}`).join("\n\n");
+        setMsg("runMsg", `Generated ${samples.length} samples. Run ID: ${runId}`, "ok");
+        await refreshView();
+        await refreshStorageSummary();
+      } catch (err) {
+        setMsg("runMsg", `Generation failed: ${err.message}`, "err");
+      } finally {
+        q("runBtn").disabled = false;
+      }
+    }
+
+    async function refreshView() {
+      const runs = (await all(RUNS_STORE)).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      const days = Array.from(new Set(runs.map((r) => r.day))).sort().reverse();
+      const daySel = q("viewDay");
+      daySel.innerHTML = "";
+      days.forEach((d) => {
+        const o = document.createElement("option");
+        o.value = d;
+        o.textContent = d;
+        daySel.appendChild(o);
+      });
+
+      if (!days.length) {
+        q("viewTableWrap").innerHTML = '<p class="small">No generation runs yet.</p>';
+        q("detailWrap").textContent = "";
+        q("downloadCsvBtn").disabled = true;
+        return;
+      }
+      q("downloadCsvBtn").disabled = false;
+      renderViewTable(days[0]);
+    }
+
+    async function renderViewTable(day) {
+      const runs = (await all(RUNS_STORE))
+        .filter((r) => r.day === day)
+        .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+
+      if (!runs.length) {
+        q("viewTableWrap").innerHTML = '<p class="small">No runs for selected day.</p>';
+        q("detailWrap").textContent = "";
+        return;
+      }
+
+      let html = "<table><thead><tr><th>Timestamp</th><th>Model</th><th>Count</th><th>Temp</th><th>Run ID</th><th>View</th></tr></thead><tbody>";
+      runs.forEach((r) => {
+        html += `<tr>
+          <td>${escapeHtml(fmtDate(r.timestamp))}</td>
+          <td>${escapeHtml(r.model)}</td>
+          <td>${r.sampleCount}</td>
+          <td>${r.temperature}</td>
+          <td>${escapeHtml(r.runId)}</td>
+          <td><button class="secondary" data-run-id="${escapeHtml(r.runId)}">Open</button></td>
+        </tr>`;
+      });
+      html += "</tbody></table>";
+      q("viewTableWrap").innerHTML = html;
+
+      q("viewTableWrap").querySelectorAll("button[data-run-id]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const runId = b.dataset.runId;
+          await showRunDetail(runId);
+        });
+      });
+
+      await showRunDetail(runs[0].runId);
+    }
+
+    async function showRunDetail(runId) {
+      const d = await get(DETAILS_STORE, runId);
+      if (!d) {
+        q("detailWrap").textContent = "Detail record not found.";
+        return;
+      }
+      let out = `Run ID: ${d.runId}\nTimestamp: ${fmtDate(d.timestamp)}\nModel: ${d.model}\nSample Count: ${d.sampleCount}\nTemperature: ${d.temperature}\n\nSamples:\n`;
+      d.samples.forEach((s, i) => {
+        out += `${i + 1}. ${s}\n`;
+      });
+      q("detailWrap").textContent = out;
+    }
+
+    async function downloadSelectedCsv() {
+      const day = q("viewDay").value;
+      if (!day) return;
+      const rec = await get(DAILY_CSV_STORE, day);
+      if (!rec || !rec.csv) {
+        alert("No CSV found for selected day.");
+        return;
+      }
+      const blob = new Blob([rec.csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${day}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function bindTrainControls() {
+      q("trainFile").addEventListener("change", () => {
+        if (!currentModelNameTouched && q("trainFile").value) {
+          q("trainModelName").value = defaultModelName(q("trainFile").value);
+        }
+      });
+
+      q("trainModelName").addEventListener("input", () => {
+        currentModelNameTouched = true;
+      });
+
+      q("startTrainBtn").addEventListener("click", async () => {
+        if (isTraining) return;
+        const fileName = q("trainFile").value;
+        const modelName = q("trainModelName").value.trim();
+        const numSteps = Number(q("trainSteps").value || "0");
+        const blockSize = Number(q("trainBlockSize").value || "0");
+
+        if (!fileName) {
+          setMsg("trainMsg", "Choose an input file.", "err");
+          return;
+        }
+        if (!modelName) {
+          setMsg("trainMsg", "Model output name is required.", "err");
+          return;
+        }
+
+        isTraining = true;
+        stopRequested = false;
+        q("startTrainBtn").disabled = true;
+        setMsg("trainMsg", "Training started...", "");
+
+        const dialog = q("trainDialog");
+        q("trainDialogMsg").textContent = "Running...";
+        dialog.showModal();
+
+        try {
+          const meta = await trainModelLocal({
+            fileName,
+            modelName,
+            numSteps,
+            blockSize,
+            onProgress: (step, total, loss, elapsed) => {
+              q("mEpoch").textContent = `${step} / ${total}`;
+              q("mLoss").textContent = Number.isFinite(loss) ? loss.toFixed(6) : "-";
+              q("mTime").textContent = elapsed.toFixed(2);
+              q("mProgress").value = total > 0 ? Math.floor((step / total) * 100) : 0;
+              if (stopRequested) q("trainDialogMsg").textContent = "Stop requested. Finishing current step and saving...";
+            },
+            shouldStop: () => stopRequested,
+          });
+
+          const msg = meta.stopped_early
+            ? `Training stopped early and model saved (${meta.steps_completed}/${meta.steps_requested} steps).`
+            : `Training complete and model saved (${meta.steps_completed} steps).`;
+          q("trainDialogMsg").textContent = msg;
+          setMsg("trainMsg", msg, "ok");
+          await refreshRunModels();
+          await refreshStorageSummary();
+        } catch (err) {
+          q("trainDialogMsg").textContent = `Training failed: ${err.message}`;
+          setMsg("trainMsg", `Training failed: ${err.message}`, "err");
+        } finally {
+          isTraining = false;
+          stopRequested = false;
+          q("startTrainBtn").disabled = false;
+        }
+      });
+
+      q("stopTrainBtn").addEventListener("click", () => {
+        stopRequested = true;
+        q("trainDialogMsg").textContent = "Stop requested. Finishing current step and saving...";
+      });
+
+      q("closeTrainDialogBtn").addEventListener("click", () => {
+        if (isTraining) {
+          alert("Training is still running. Use 'End Training Early' or wait for completion.");
+          return;
+        }
+        q("trainDialog").close();
+      });
+    }
+
+    async function bootstrap() {
+      db = await openDB();
+      buildNav();
+      bindTrainControls();
+      q("uploadBtn").addEventListener("click", saveUpload);
+      q("runBtn").addEventListener("click", onGenerateRun);
+      q("viewDay").addEventListener("change", (e) => renderViewTable(e.target.value));
+      q("downloadCsvBtn").addEventListener("click", downloadSelectedCsv);
+
+      await refreshUploadTable();
+      await refreshTrainInputs();
+      await refreshRunModels();
+      await refreshView();
+      await refreshStorageSummary();
+
+      const fileSel = q("trainFile");
+      if (fileSel.value && !q("trainModelName").value) {
+        q("trainModelName").value = defaultModelName(fileSel.value);
+      }
+    }
+
+    bootstrap().catch((err) => {
+      alert(`Failed to initialize app: ${err.message}`);
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
